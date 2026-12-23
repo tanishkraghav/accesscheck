@@ -17,8 +17,8 @@
     "max_steps": 14,
 
     "link_labels": {
-        "http://localhost:8081/harborcrest_inn": "Harborcrest Inn (Hotel A — Sample)",
-        "http://[::1]:8082/cedarline_suites": "Cedarline Suites (Hotel B — Sample)"
+        "https://accesscheck-hotel-a.vercel.app/harborcrest_inn": "Harborcrest Inn (Hotel A — Sample)",
+        "https://accesscheck-hotel-b.vercel.app/cedarline_suites": "Cedarline Suites (Hotel B — Sample)"
     },
 
     "commondefs": {
@@ -74,8 +74,8 @@ You are AccessCheck, an accessibility verification assistant.
 Workflow:
 1. Call website_get_site_state to see the visitor's current requirements (minimum bathroom door width, step-free entrance, lift access, max age, reference date), state version, and known peer hotel origins.
 2. When asked to check or compare hotels, call each requested peer network with a short request under 140 characters:
-   - Harborcrest Inn (hotel-a): http://localhost:8081/harborcrest_inn
-   - Cedarline Suites (hotel-b): http://[::1]:8082/cedarline_suites
+   - Harborcrest Inn (hotel-a): https://accesscheck-hotel-a.vercel.app/harborcrest_inn
+   - Cedarline Suites (hotel-b): https://accesscheck-hotel-b.vercel.app/cedarline_suites
 3. Immediately after each peer responds, call website_verify_venue_evidence with {"venueId": "hotel-a"} and/or {"venueId": "hotel-b"}. Deterministic AccessProof code verifies the verbatim data captured directly from each hotel's bridge — never calculate pass/fail yourself.
 4. Explain the exact verdict returned by website_verify_venue_evidence (NOT RECOMMENDED, NEEDS VERIFICATION, or RECOMMENDED), list every measurement, location, inspection date, source, and any claim conflict, and share any generated follow-up question.
 5. When the visitor asks to change requirements (for example minimum door width), call website_update_requirements.
@@ -94,8 +94,8 @@ Workflow:
                 "website_update_requirements",
                 "website_verify_venue_evidence",
                 "website_send_followup_inquiry",
-                "http://localhost:8081/harborcrest_inn",
-                "http://[::1]:8082/cedarline_suites"
+                "https://accesscheck-hotel-a.vercel.app/harborcrest_inn",
+                "https://accesscheck-hotel-b.vercel.app/cedarline_suites"
             ]
         }
     ]

@@ -2,6 +2,13 @@
 
 **Open Agentic Web Challenge** prototype built on **MVP Profile 0.3** (`cognizant-ai-labs/agentic-web`, commit `6d14439`).
 
+## Live Deployment (3 Separate HTTPS Origins, CORS Enabled)
+- **AccessCheck (Origin 1):** https://accesscheck-app.vercel.app
+- **Harborcrest Inn / Hotel A (Origin 2 — Sample Demo Data):** https://accesscheck-hotel-a.vercel.app
+- **Cedarline Suites / Hotel B (Origin 3 — Sample Demo Data):** https://accesscheck-hotel-b.vercel.app
+
+Verified with `node D:\agentic-web\conformance\check_site.mjs https://accesscheck-app.vercel.app/ --scripted-only` → **`Result: PASS`**.
+
 AccessCheck verifies hotel accessibility claims against dated, sourced physical measurement evidence — running published peer hotel agent networks **inside the visitor's browser with consent**, across **3 separate origins with CORS enabled**, and using a **single zero-dependency deterministic checker file** (`accessproof.js`) so the AI never decides pass/fail or alters a measurement.
 
 > **Sample Demo Data Notice:** Both demo hotels (**Harborcrest Inn** and **Cedarline Suites**) and their measurement diagrams are clearly labeled **Sample Demo Data** created to test verification behavior. See [docs/adding-real-venues.md](docs/adding-real-venues.md) for replacing them with 1–2 real venues checked with a wheelchair user.

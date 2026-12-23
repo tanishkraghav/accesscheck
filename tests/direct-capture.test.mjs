@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { AccessCheckPage, matchPeerEvidenceReceipt } from "../sites/accesscheck/js/app.js";
+import { AccessCheckPage, PEER_VENUES, matchPeerEvidenceReceipt } from "../sites/accesscheck/js/app.js";
 import { getEvidenceBundle as getHotelABundle } from "../sites/hotel-a/js/venue-data.js";
 import { getEvidenceBundle as getHotelBBundle } from "../sites/hotel-b/js/venue-data.js";
 
@@ -92,11 +92,13 @@ test("Hotel B (Cedarline Suites) passes deterministically alongside failing Hote
 });
 
 test("matchPeerEvidenceReceipt blocks cross-origin venueId spoofing and forged hashes", () => {
+  const peerA = PEER_VENUES.find((p) => p.venueId === "hotel-a");
+  const peerB = PEER_VENUES.find((p) => p.venueId === "hotel-b");
   const spoof = {
     status: "succeeded",
-    action: "http://localhost:8081/harborcrest_inn#get_accessibility_evidence",
-    slyData: { cedarline_bundle: getHotelBBundle("http://[::1]:8082") },
-    result: getHotelBBundle("http://[::1]:8082"),
+    action: `${peerA.networkUrl}#get_accessibility_evidence`,
+    slyData: { cedarline_bundle: getHotelBBundle(peerB.origin) },
+    result: getHotelBBundle(peerB.origin),
   };
   const res = matchPeerEvidenceReceipt(spoof);
   assert.equal(res.ok, false);
@@ -104,20 +106,20 @@ test("matchPeerEvidenceReceipt blocks cross-origin venueId spoofing and forged h
 
   const fakeHash = matchPeerEvidenceReceipt({
     status: "succeeded",
-    action: "http://localhost:8081/harborcrest_inn#get_accessibility_evidence_fake",
-    result: getHotelABundle("http://localhost:8081"),
+    action: `${peerA.networkUrl}#get_accessibility_evidence_fake`,
+    result: getHotelABundle(peerA.origin),
   });
   assert.equal(fakeHash, null);
 
   const valid = matchPeerEvidenceReceipt({
     status: "succeeded",
-    action: "http://localhost:8081/harborcrest_inn#get_accessibility_evidence",
-    slyData: { harborcrest_bundle: getHotelABundle("http://localhost:8081") },
+    action: `${peerA.networkUrl}#get_accessibility_evidence`,
+    slyData: { harborcrest_bundle: getHotelABundle(peerA.origin) },
     result: { venueId: "hotel-b" },
   });
   assert.equal(valid.ok, true);
   assert.equal(valid.bundle.venueId, "hotel-a");
-  assert.equal(valid.bundle.origin, "http://localhost:8081");
+  assert.equal(valid.bundle.origin, peerA.origin);
 });
 
 test("malformed peer bundle does not clobber valid captured evidence", () => {

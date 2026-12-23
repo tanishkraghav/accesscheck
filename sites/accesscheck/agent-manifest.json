@@ -25,8 +25,8 @@
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [
-    "http://localhost:8081",
-    "http://[::1]:8082"
+    "https://accesscheck-hotel-a.vercel.app",
+    "https://accesscheck-hotel-b.vercel.app"
   ],
   "peer_policy": {
     "mode": "closed",
