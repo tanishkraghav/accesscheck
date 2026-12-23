@@ -1,0 +1,77 @@
+{
+  "brand": "Harborcrest Inn Accessibility Agent (Sample)",
+  "networks": [
+    {
+      "name": "harborcrest_inn",
+      "front_man": "harborcrest_assistant",
+      "hocon": "./harborcrest_inn.network.json",
+      "description": "Publishes Harborcrest Inn's accessibility claims and dated physical measurement evidence (Sample Demo Data).",
+      "tags": [
+        "accessibility",
+        "accessproof",
+        "hotel",
+        "sample-data"
+      ],
+      "sample_queries": [
+        "Share your accessibility claims and dated measurement evidence.",
+        "What is the clear opening width of the Room 204 bathroom door?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Hotel peer site; shares read-only AccessProof evidence through its bridge."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "harborcrest_inn",
+    "front_man": "harborcrest_assistant",
+    "available": false,
+    "reason": "Static bundle; evidence is exposed via the agent network and action bridge."
+  },
+  "theme": {
+    "primary": "#1d4ed8"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "harborcrest_inn",
+        "front_man": "harborcrest_assistant",
+        "aliases": [
+          "harborcrest_inn",
+          "harborcrest_assistant",
+          "hotel_a"
+        ],
+        "url": "harborcrest_inn"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_accessibility_evidence"
+    ]
+  }
+}

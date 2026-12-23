@@ -1,0 +1,16 @@
+/*
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, OPTIONS
+  Access-Control-Allow-Headers: Content-Type
+
+/agent-manifest.json
+  Access-Control-Allow-Origin: *
+
+/*.network.json
+  Access-Control-Allow-Origin: *
+
+/links.json
+  Access-Control-Allow-Origin: *
+
+/bridge/*
+  Access-Control-Allow-Origin: *

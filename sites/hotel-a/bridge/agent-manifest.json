@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "harborcrest_inn"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

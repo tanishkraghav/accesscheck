@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cedarline Suites (Sample Demo Venue) — Accessibility Evidence</title>
+    <link rel="agent-manifest" href="./agent-manifest.json">
+    <style>
+      :root { color-scheme: light; font-family: system-ui, -apple-system, sans-serif; line-height: 1.5; }
+      body { margin: 0; background: #f8fafc; color: #0f172a; }
+      main { max-width: 820px; margin: 0 auto; padding: 24px 20px 64px; }
+      .banner { background: #fef3c7; border: 1px solid #d97706; color: #78350f; padding: 10px 14px; border-radius: 8px; font-weight: 600; margin-bottom: 20px; }
+      .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+      .ev-item { border-top: 1px solid #e2e8f0; padding: 12px 0; list-style: none; }
+      .ev-item:first-child { border-top: 0; }
+      .ev-meta { color: #475569; font-size: 0.9rem; margin: 4px 0; }
+      a { color: #047857; font-weight: 600; }
+      #evidence-list { padding: 0; margin: 0; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="banner" role="note">SAMPLE DEMO DATA — Fictional hotel published on its own origin for AccessCheck verification testing.</div>
+      <h1>Cedarline Suites</h1>
+      <p>City suites hotel with an open agentic web accessibility endpoint (<code>cedarline_suites</code>).</p>
+
+      <section id="claims" class="card" aria-labelledby="claims-h">
+        <h2 id="claims-h">Public Marketing Claim</h2>
+        <p>&ldquo;Step-free rooms with wide 84 cm bathroom doors and operational elevator access.&rdquo;</p>
+      </section>
+
+      <section class="card" aria-labelledby="ev-h">
+        <h2 id="ev-h">Published AccessProof Evidence Records</h2>
+        <ul id="evidence-list"></ul>
+      </section>
+
+      <section class="card" aria-labelledby="agent-h">
+        <h2 id="agent-h">Ask Cedarline Suites Agent</h2>
+        <p id="assistant-status" aria-live="polite">Loading agent runtime...</p>
+        <div id="agent-app"></div>
+      </section>
+    </main>
+    <script type="module" src="./site.js"></script>
+  </body>
+</html>

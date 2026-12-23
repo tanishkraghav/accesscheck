@@ -1,0 +1,77 @@
+{
+  "brand": "Cedarline Suites Accessibility Agent (Sample)",
+  "networks": [
+    {
+      "name": "cedarline_suites",
+      "front_man": "cedarline_assistant",
+      "hocon": "./cedarline_suites.network.json",
+      "description": "Publishes Cedarline Suites' accessibility claims and dated physical measurement evidence (Sample Demo Data).",
+      "tags": [
+        "accessibility",
+        "accessproof",
+        "hotel",
+        "sample-data"
+      ],
+      "sample_queries": [
+        "Share your accessibility claims and dated measurement evidence.",
+        "What is the clear opening width of the Suite 302 bathroom door?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Hotel peer site; shares read-only AccessProof evidence through its bridge."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "cedarline_suites",
+    "front_man": "cedarline_assistant",
+    "available": false,
+    "reason": "Static bundle; evidence is exposed via the agent network and action bridge."
+  },
+  "theme": {
+    "primary": "#059669"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "cedarline_suites",
+        "front_man": "cedarline_assistant",
+        "aliases": [
+          "cedarline_suites",
+          "cedarline_assistant",
+          "hotel_b"
+        ],
+        "url": "cedarline_suites"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_accessibility_evidence"
+    ]
+  }
+}

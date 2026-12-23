@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "networks": {
+    "accesscheck": {
+      "harborcrest_inn": "http://localhost:8081/harborcrest_inn",
+      "cedarline_suites": "http://[::1]:8082/cedarline_suites"
+    }
+  }
+}

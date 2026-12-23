@@ -1,0 +1,19 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "cedarline_suites",
+      "front_man": "cedarline_assistant",
+      "aliases": [
+        "cedarline_suites",
+        "cedarline_assistant",
+        "hotel_b"
+      ],
+      "url": "cedarline_suites"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

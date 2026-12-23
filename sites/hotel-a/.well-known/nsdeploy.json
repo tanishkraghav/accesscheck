@@ -1,0 +1,19 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "harborcrest_inn",
+      "front_man": "harborcrest_assistant",
+      "aliases": [
+        "harborcrest_inn",
+        "harborcrest_assistant",
+        "hotel_a"
+      ],
+      "url": "harborcrest_inn"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

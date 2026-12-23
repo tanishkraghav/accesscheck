@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "cedarline_suites",
+  "front_man": "cedarline_assistant",
+  "available": false,
+  "reason": "Static bundle; evidence is exposed via the agent network and action bridge."
+}

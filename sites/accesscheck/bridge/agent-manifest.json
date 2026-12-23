@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "accesscheck"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

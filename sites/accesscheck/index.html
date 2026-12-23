@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AccessCheck — Verifiable Hotel Accessibility Evidence</title>
+    <link rel="agent-manifest" href="./agent-manifest.json">
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <div>
+          <div class="brand-row">
+            <div class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/>
+                <path d="M9 12l2 2 4-4"/>
+              </svg>
+            </div>
+            <h1>AccessCheck</h1>
+          </div>
+          <p class="site-subtitle">
+            Open agentic web verification for hotel accessibility — powered by <strong>AccessProof</strong> deterministic checks.
+          </p>
+        </div>
+        <span class="sample-pill">Demo venues use Sample Data</span>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <p id="live-status" class="status-bar" role="status" aria-live="polite" aria-atomic="true" tabindex="-1">
+        Ready. No venue has been contacted yet.
+      </p>
+
+      <section class="trust-strip" aria-label="Verification guarantees">
+        <div class="trust-item">
+          <strong>Code decides, never the AI</strong>
+          Single-file <code>accessproof.js</code> enforces worst-wins rules: missing, stale, or conflicting evidence never shows green.
+        </div>
+        <div class="trust-item">
+          <strong>Direct peer bridge reads</strong>
+          Hotel networks run in your browser after consent; raw measurements are captured directly before the LLM summarizes them.
+        </div>
+        <div class="trust-item">
+          <strong>Your API key stays yours</strong>
+          Peer hotels never receive your LLM key or chat history.
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="req-heading">
+        <h2 id="req-heading">Your Accessibility Requirements</h2>
+        <p class="card-lead">
+          Adjusting any requirement immediately re-runs <code>accessproof.js</code> against already-captured hotel evidence.
+        </p>
+        <div id="req-error-summary" class="error-summary" role="alert" tabindex="-1" hidden></div>
+        <form id="req-form" class="req-form" novalidate>
+          <div class="field">
+            <label for="req-door-cm">Min bathroom door width (cm)</label>
+            <input id="req-door-cm" type="number" min="30" max="200" value="80" step="1">
+          </div>
+          <div class="check-field">
+            <input id="req-step-free" type="checkbox" checked>
+            <label for="req-step-free">Step-free entrance required</label>
+          </div>
+          <div class="check-field">
+            <input id="req-lift" type="checkbox" checked>
+            <label for="req-lift">Lift / elevator access required</label>
+          </div>
+          <div class="field">
+            <label for="req-max-age">Max evidence age (days)</label>
+            <input id="req-max-age" type="number" min="1" max="3650" value="365" step="1">
+          </div>
+          <div class="field">
+            <label for="req-as-of">Reference date (as of)</label>
+            <input id="req-as-of" type="date">
+          </div>
+          <div>
+            <button type="submit" class="btn">Update &amp; re-verify</button>
+          </div>
+        </form>
+        <p id="req-feedback" class="rule-detail" aria-live="polite" style="margin-top:8px;"></p>
+      </section>
+
+      <section class="card" aria-labelledby="venues-heading">
+        <h2 id="venues-heading">Peer Venue Verification Results</h2>
+        <p class="card-lead">
+          Venues load from separate origins only after you approve the consent card inside the assistant below.
+        </p>
+        <div id="venue-grid" class="venue-grid"></div>
+      </section>
+
+      <section class="card" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask AccessCheck Assistant</h2>
+        <p id="assistant-status" class="status-line" aria-live="polite">Loading agent runtime...</p>
+        <div class="prompt-chips" role="group" aria-label="Example prompts">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-prompt="Compare Harborcrest Inn and Cedarline Suites against my requirements."
+          >
+            Compare both hotels
+          </button>
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-prompt="Check Harborcrest Inn against my requirements."
+          >
+            Check Harborcrest Inn
+          </button>
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-prompt="Check Cedarline Suites against my requirements."
+          >
+            Check Cedarline Suites
+          </button>
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-prompt="Prepare and send an approved follow-up question to Harborcrest Inn about their bathroom door."
+          >
+            Approve follow-up for Harborcrest Inn
+          </button>
+        </div>
+        <div id="agent-app" class="assistant-shell"></div>
+      </section>
+
+      <section class="card" aria-labelledby="receipts-heading">
+        <h2 id="receipts-heading">Approved Follow-up Inquiries</h2>
+        <p class="card-lead">
+          Follow-up questions require browser confirmation before appearing here. Copy the message or open your mail app to send it.
+        </p>
+        <ul id="receipt-list" class="receipt-list"></ul>
+      </section>
+    </main>
+
+    <footer>
+      AccessCheck &amp; AccessProof — Open Agentic Web Challenge prototype. All demo hotels and measurements are clearly marked
+      <strong>Sample Demo Data</strong> until replaced with verified real venue inspections.
+    </footer>
+
+    <script type="module" src="./site.js"></script>
+  </body>
+</html>

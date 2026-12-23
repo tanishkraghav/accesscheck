@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "accesscheck",
+      "front_man": "accesscheck_assistant",
+      "aliases": [
+        "accesscheck",
+        "accesscheck_assistant"
+      ],
+      "url": "accesscheck"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

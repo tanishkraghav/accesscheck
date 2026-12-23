@@ -1,0 +1,83 @@
+{
+  "brand": "AccessCheck",
+  "networks": [
+    {
+      "name": "accesscheck",
+      "front_man": "accesscheck_assistant",
+      "hocon": "./accesscheck.network.json",
+      "description": "Verifies hotel accessibility claims against dated, sourced measurement evidence from peer hotel agents using deterministic AccessProof rules.",
+      "tags": [
+        "accessibility",
+        "accessproof",
+        "verification",
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "Compare Harborcrest Inn and Cedarline Suites against my requirements.",
+        "Update my minimum bathroom door width to 75 cm and re-check.",
+        "Prepare a follow-up question for Harborcrest Inn."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://localhost:8081",
+    "http://[::1]:8082"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Only contacts declared hotel peer origins after visitor consent."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "accesscheck",
+    "front_man": "accesscheck_assistant",
+    "available": false,
+    "reason": "Static bundle; peer verification runs entirely in the visitor browser."
+  },
+  "theme": {
+    "primary": "#1d4ed8"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "accesscheck",
+        "front_man": "accesscheck_assistant",
+        "aliases": [
+          "accesscheck",
+          "accesscheck_assistant"
+        ],
+        "url": "accesscheck"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_site_state",
+      "update_requirements",
+      "verify_venue_evidence",
+      "send_followup_inquiry"
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "accesscheck",
+  "front_man": "accesscheck_assistant",
+  "available": false,
+  "reason": "Static bundle; peer verification runs entirely in the visitor browser."
+}
