@@ -8,7 +8,7 @@
     <style>
       :root { color-scheme: light; font-family: system-ui, -apple-system, sans-serif; line-height: 1.5; }
       body { margin: 0; background: #f8fafc; color: #0f172a; }
-      main { max-width: 820px; margin: 0 auto; padding: 24px 20px 64px; }
+      main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 64px; }
       .banner { background: #fef3c7; border: 1px solid #d97706; color: #78350f; padding: 10px 14px; border-radius: 8px; font-weight: 600; margin-bottom: 20px; }
       .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
       .ev-item { border-top: 1px solid #e2e8f0; padding: 12px 0; list-style: none; }
@@ -16,6 +16,25 @@
       .ev-meta { color: #475569; font-size: 0.9rem; margin: 4px 0; }
       a { color: #1d4ed8; font-weight: 600; }
       #evidence-list { padding: 0; margin: 0; }
+      /* Keep nsDeploy chat bubbles & wide Markdown tables inside the chat column (never behind the Agents rail). */
+      #agent-app { border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; background: #fff; }
+      #agent-app .ns-app { width: 100%; max-width: 100%; grid-template-columns: minmax(0, 1fr) 8px minmax(220px, 260px); overflow-x: hidden; box-sizing: border-box; }
+      #agent-app .ns-main, #agent-app .ns-chat, #agent-app .ns-msgs, #agent-app .ns-msg, #agent-app .ns-rich, #agent-app .ns-presentation { min-width: 0; max-width: 100%; box-sizing: border-box; }
+      #agent-app .ns-main, #agent-app .ns-chat { overflow: hidden; }
+      #agent-app .ns-msgs { width: 100%; overflow-x: hidden; overflow-y: auto; }
+      #agent-app .ns-msg { max-width: 100%; overflow-wrap: anywhere; }
+      #agent-app .ns-msg.bot { max-width: 100%; overflow-x: hidden; }
+      #agent-app .ns-msg.bot.ns-rich { align-self: stretch; width: 100%; }
+      #agent-app .ns-msg.user { max-width: 85%; }
+      #agent-app .ns-table-scroll { display: block; width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; margin: 8px 0; }
+      #agent-app .ns-rich table { width: max-content; min-width: 100%; border-collapse: collapse; font-size: 13px; }
+      #agent-app .ns-rich th, #agent-app .ns-rich td { padding: 8px 10px; max-width: 240px; overflow-wrap: break-word; white-space: normal; }
+      #agent-app .ns-agents { min-width: 0; overflow-x: hidden; overflow-y: auto; }
+      @media (max-width: 860px) {
+        #agent-app .ns-app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; height: auto; overflow-y: visible; }
+        #agent-app .ns-split { display: none; }
+        #agent-app .ns-agents { grid-column: 1; grid-row: 3; max-height: 280px; }
+      }
     </style>
   </head>
   <body>
