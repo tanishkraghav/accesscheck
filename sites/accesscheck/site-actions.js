@@ -18,8 +18,8 @@ export function registerActions(actions) {
   actions.register({
     name: "update_requirements",
     description:
-      "Update the visitor's accessibility requirements (minimum bathroom door clear width in cm, step-free entrance, lift access, max evidence age in days, or reference date) and re-run deterministic AccessProof checks.",
-    effect: "write",
+      "Propose a change to the visitor's accessibility requirements (minimum bathroom door clear width in cm, step-free entrance, lift access, max evidence age in days, or reference date). The browser ALWAYS asks the visitor to confirm the before/after change before applying it so the AI cannot silently turn a fail into a pass.",
+    effect: "irreversible",
     availability: "local-only",
     inputSchema: {
       type: "object",

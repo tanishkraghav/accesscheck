@@ -5,6 +5,7 @@ import {
   todayUtcIso,
   verifyEvidencePayload,
 } from "./accessproof.js";
+import { SAMPLE_PREVIEW_BUNDLES } from "./sample-preview.js";
 
 // Peer hotel directory shown before any origin is contacted.
 // Zero evidence or verdicts are pre-loaded; everything starts unverified.
@@ -344,6 +345,105 @@ export class AccessCheckPage {
     return cloneJson(stored);
   }
 
+  /**
+   * Load bundled sample preview results locally (no API key or cross-origin contact)
+   * when a visitor/judge explicitly clicks "View sample result".
+   */
+  loadSamplePreview(bundles = SAMPLE_PREVIEW_BUNDLES) {
+    const captureSource = "sample_preview";
+    const capturedAt = new Date().toISOString();
+    const loaded = [];
+    for (const raw of bundles) {
+      const clean = cloneJson(raw);
+      const report = verifyEvidencePayload(clean, this.getRulesConfig(), {
+        expectedOrigin: clean.origin || null,
+      });
+      if (!report.ok) continue;
+      this.capturedBundles.set(clean.venueId, {
+        bundle: clean,
+        captureSource,
+        actionRef: null,
+        capturedAt,
+        expectedOrigin: clean.origin || null,
+      });
+      loaded.push(this.setReport(clean.venueId, report, captureSource, capturedAt, clean.origin || null));
+    }
+    this.bumpVersion();
+    this.render();
+    this.announce(
+      `Loaded sample preview for ${loaded.length} venues (no API key or peer call made): Harborcrest Inn is NOT RECOMMENDED; Cedarline Suites is RECOMMENDED.`
+    );
+    return loaded.map(cloneJson);
+  }
+
+  /**
+   * Clear loaded venue results back to the initial unchecked state.
+   */
+  clearResults() {
+    this.capturedBundles.clear();
+    this.reports.clear();
+    this.bumpVersion();
+    this.render();
+    this.announce("Cleared loaded results. No venue has been contacted yet.");
+  }
+
+  checkRequirementChange(input = {}) {
+    const next = { ...this.requirements };
+    const changes = [];
+    let weakens = false;
+
+    if (input.minBathroomDoorCm !== undefined) {
+      const n = Number(input.minBathroomDoorCm);
+      if (!Number.isFinite(n) || n < 30 || n > 200) {
+        return { ok: false, field: "req-door-cm", reason: "Minimum bathroom door width must be between 30 and 200 cm." };
+      }
+      if (n !== next.minBathroomDoorCm) {
+        if (n < next.minBathroomDoorCm) weakens = true;
+        changes.push(`Minimum bathroom door width: ${next.minBathroomDoorCm} cm → ${n} cm`);
+        next.minBathroomDoorCm = n;
+      }
+    }
+    if (input.requireStepFreeEntrance !== undefined) {
+      const val = Boolean(input.requireStepFreeEntrance);
+      if (val !== next.requireStepFreeEntrance) {
+        if (!val) weakens = true;
+        changes.push(`Step-free entrance required: ${next.requireStepFreeEntrance ? "Yes" : "No"} → ${val ? "Yes" : "No"}`);
+        next.requireStepFreeEntrance = val;
+      }
+    }
+    if (input.requireLiftAccess !== undefined) {
+      const val = Boolean(input.requireLiftAccess);
+      if (val !== next.requireLiftAccess) {
+        if (!val) weakens = true;
+        changes.push(`Lift / elevator access required: ${next.requireLiftAccess ? "Yes" : "No"} → ${val ? "Yes" : "No"}`);
+        next.requireLiftAccess = val;
+      }
+    }
+    if (input.maxAgeDays !== undefined) {
+      const days = Number(input.maxAgeDays);
+      if (!Number.isFinite(days) || days < 1 || days > 3650) {
+        return { ok: false, field: "req-max-age", reason: "Max evidence age must be between 1 and 3650 days." };
+      }
+      const floored = Math.floor(days);
+      if (floored !== next.maxAgeDays) {
+        if (floored > next.maxAgeDays) weakens = true;
+        changes.push(`Max evidence age: ${next.maxAgeDays} days → ${floored} days`);
+        next.maxAgeDays = floored;
+      }
+    }
+    if (input.asOfDate !== undefined) {
+      if (parseIsoDate(input.asOfDate) === null) {
+        return { ok: false, field: "req-as-of", reason: "Reference date must be a real calendar date in YYYY-MM-DD format." };
+      }
+      if (input.asOfDate !== next.asOfDate) {
+        changes.push(`Reference date (as of): ${next.asOfDate} → ${input.asOfDate}`);
+        next.asOfDate = input.asOfDate;
+      }
+    }
+
+    return { ok: true, next, changes, weakens };
+  }
+
   checkFollowupInquiry(args = {}) {
     const venueId = typeof args.venueId === "string" ? args.venueId.trim() : "";
     const recipient = typeof args.recipient === "string" ? args.recipient.trim() : "";
@@ -422,6 +522,9 @@ export class AccessCheckPage {
     if (!grid) return;
     grid.innerHTML = "";
 
+    const resetBtn = this.doc.querySelector("#btn-reset-results");
+    if (resetBtn) resetBtn.hidden = this.reports.size === 0;
+
     const ids = new Set([
       ...PEER_VENUES.map((p) => p.venueId),
       ...this.reports.keys(),
@@ -472,10 +575,13 @@ export class AccessCheckPage {
 
       const cap = this.doc.createElement("div");
       cap.className = "capture-tag";
-      cap.textContent =
-        report.captureSource === "direct_peer_bridge"
-          ? "Verified directly from peer bridge (code-locked, not AI-copied)"
-          : "Verified from structured AccessProof payload by deterministic code";
+      if (report.captureSource === "direct_peer_bridge") {
+        cap.textContent = "Verified directly from peer bridge (code-locked, not AI-copied)";
+      } else if (report.captureSource === "sample_preview") {
+        cap.textContent = "Sample preview — bundled local data (no API key or peer call made)";
+      } else {
+        cap.textContent = "Verified from structured AccessProof payload by deterministic code";
+      }
       card.append(cap);
 
       const verdictNote = this.doc.createElement("p");

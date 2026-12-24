@@ -1,6 +1,13 @@
 import { App, matchPeerEvidenceReceipt } from "./js/app.js";
 
 const DIALOGS = {
+  update_requirements: {
+    title: "Approve change to your accessibility requirements?",
+    sentence:
+      "The assistant wants to change your accessibility requirements. Review every change below before applying it.",
+    confirm: "Apply requirement change",
+    decline: "Keep current requirements",
+  },
   send_followup_inquiry: {
     title: "Approve follow-up accessibility question?",
     sentence:
@@ -66,7 +73,20 @@ function openConfirmDialog({ title, sentence, confirm, decline, details, opener 
   });
 }
 
-function formatInquiryDetails(args) {
+function formatActionDetails(actionName, args) {
+  if (actionName === "update_requirements") {
+    const check = App.page.checkRequirementChange(args);
+    if (!check.ok) return { refusal: check.reason };
+    if (!check.changes.length) {
+      return { refusal: "No requirement values would change from your current settings." };
+    }
+    const warning = check.weakens
+      ? "\n\nWarning: This relaxes your requirement and could change a failing hotel into a pass."
+      : "";
+    return {
+      text: `${check.changes.join("\n")}${warning}`,
+    };
+  }
   const check = App.page.checkFollowupInquiry(args);
   if (!check.ok) return { refusal: check.reason };
   return {
@@ -163,9 +183,25 @@ function installDirectPeerCapture(engine) {
   };
 }
 
+function wireSamplePreviewButtons() {
+  const previewBtn = document.querySelector("#btn-sample-preview");
+  const resetBtn = document.querySelector("#btn-reset-results");
+  if (previewBtn) {
+    previewBtn.addEventListener("click", () => {
+      App.page.loadSamplePreview();
+      document.querySelector("#venue-grid")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  }
+  if (resetBtn) {
+    resetBtn.addEventListener("click", () => {
+      App.page.clearResults();
+    });
+  }
+}
+
 async function start() {
   App.page.onApproveFollowupClick = async (args, opener) => {
-    const d = formatInquiryDetails(args);
+    const d = formatActionDetails("send_followup_inquiry", args);
     if (d.refusal) {
       App.page.announce(d.refusal);
       return;
@@ -176,6 +212,7 @@ async function start() {
 
   App.page.render();
   wireRequirementsForm();
+  wireSamplePreviewButtons();
 
   const status = document.querySelector("#assistant-status");
   const siteBase = new URL("./", import.meta.url).href;
@@ -192,7 +229,7 @@ async function start() {
       const pageOrigin = new URL(document.URL).origin;
       const own = items.length === 1 && items[0].origin === pageOrigin;
       if (own && Object.hasOwn(DIALOGS, items[0].action)) {
-        const d = formatInquiryDetails(items[0].arguments);
+        const d = formatActionDetails(items[0].action, items[0].arguments);
         if (d.refusal) throw new Error(d.refusal);
         return openConfirmDialog({ ...DIALOGS[items[0].action], details: d.text });
       }

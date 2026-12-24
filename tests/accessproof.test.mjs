@@ -7,6 +7,7 @@ import {
   validateRecord,
   toCm,
   formatMeasurement,
+  formatRule,
 } from "../sites/accesscheck/js/accessproof.js";
 
 const AS_OF = "2026-12-23";
@@ -387,4 +388,9 @@ test("optional rule conflict produces readable overallReason without trailing bl
   const report = verifyVenue(bundle, reqs);
   assert.equal(report.canRecommend, true);
   assert.equal(report.overallConflicts.length, 0);
+});
+
+test("formatRule says Yes/No cleanly instead of Required (Yes)", () => {
+  assert.equal(formatRule({ operator: "eq", value: true, unit: "boolean" }), "Yes");
+  assert.equal(formatRule({ operator: "eq", value: false, unit: "boolean" }), "No");
 });

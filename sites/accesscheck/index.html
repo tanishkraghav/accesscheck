@@ -85,10 +85,22 @@
       </section>
 
       <section class="card" aria-labelledby="venues-heading">
-        <h2 id="venues-heading">Peer Venue Verification Results</h2>
-        <p class="card-lead">
-          Venues load from separate origins only after you approve the consent card inside the assistant below.
-        </p>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px;">
+          <div>
+            <h2 id="venues-heading">Peer Venue Verification Results</h2>
+            <p class="card-lead" style="margin-bottom:0;">
+              Live checks load peer hotels from separate origins after you approve the consent card below — or preview the exact verification flow right now without an API key.
+            </p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <button type="button" id="btn-sample-preview" class="btn btn-secondary">
+              View sample result (no API key needed)
+            </button>
+            <button type="button" id="btn-reset-results" class="btn btn-secondary" hidden>
+              Reset to unchecked
+            </button>
+          </div>
+        </div>
         <div id="venue-grid" class="venue-grid"></div>
       </section>
 

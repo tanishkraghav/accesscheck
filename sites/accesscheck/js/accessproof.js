@@ -124,7 +124,7 @@ export function formatRule(rule) {
   if (rule.operator === "lte") return `<= ${formatMeasurement(rule.value, rule.unit)}`;
   if (rule.operator === "eq") {
     return typeof rule.value === "boolean"
-      ? (rule.value ? "Required (Yes)" : "Not present (No)")
+      ? (rule.value ? "Yes" : "No")
       : `${rule.value}${rule.unit ? ` ${rule.unit}` : ""}`;
   }
   if (rule.operator === "exists") return "Evidence required";
@@ -304,6 +304,16 @@ function claimText(claim) {
 function buildFollowupQuestion(venueName, result) {
   const label = result.label || FEATURE_LABELS[result.feature] || result.feature;
   const reqText = result.requiredSummary;
+  const requirementPhrase = reqText === "Yes"
+    ? "is available and verified"
+    : reqText === "No"
+      ? "is not present"
+      : `meets ${reqText}`;
+  const neededPhrase = reqText === "Yes"
+    ? "verified yes needed"
+    : reqText === "No"
+      ? "verified no needed"
+      : `${reqText} needed`;
 
   if (result.status === "fail") {
     const location = result.selectedRecord?.location || label;
@@ -315,7 +325,7 @@ function buildFollowupQuestion(venueName, result) {
       feature: result.feature,
       label,
       status: result.status,
-      question: `For ${venueName}: do you have any room where ${label.toLowerCase()} meets ${reqText}? Current evidence for ${location} shows ${measured}.${conflictNote} Please share a dated measurement and photo or audit link if an alternative room meets this requirement.`,
+      question: `For ${venueName}: do you have any room where ${label.toLowerCase()} ${requirementPhrase}? Current evidence for ${location} shows ${measured}.${conflictNote} Please share a dated measurement and photo or audit link if an alternative room meets this requirement.`,
     };
   }
 
@@ -324,7 +334,7 @@ function buildFollowupQuestion(venueName, result) {
       feature: result.feature,
       label,
       status: result.status,
-      question: `For ${venueName}: current evidence records for ${label.toLowerCase()} disagree (${result.reason}). Please confirm the exact current measurement (${reqText} needed) with a dated photo or independent audit link.`,
+      question: `For ${venueName}: current evidence records for ${label.toLowerCase()} disagree (${result.reason}). Please confirm the exact current measurement (${neededPhrase}) with a dated photo or independent audit link.`,
     };
   }
 
@@ -334,7 +344,7 @@ function buildFollowupQuestion(venueName, result) {
       feature: result.feature,
       label,
       status: result.status,
-      question: `For ${venueName}: the last inspection record for ${label.toLowerCase()} is dated ${lastDate}, which is too old to verify. Please share a current measurement (${reqText} needed) with a recent inspection date and evidence link.`,
+      question: `For ${venueName}: the last inspection record for ${label.toLowerCase()} is dated ${lastDate}, which is too old to verify. Please share a current measurement (${neededPhrase}) with a recent inspection date and evidence link.`,
     };
   }
 
@@ -342,7 +352,7 @@ function buildFollowupQuestion(venueName, result) {
     feature: result.feature,
     label,
     status: result.status,
-    question: `For ${venueName}: we could not find verified evidence for ${label.toLowerCase()} (${reqText} needed). Can you confirm whether it is available, working step-free, and share a dated photo or audit link?`,
+    question: `For ${venueName}: we could not find verified evidence for ${label.toLowerCase()} (${neededPhrase}). Can you confirm whether it is available, working step-free, and share a dated photo or audit link?`,
   };
 }
 

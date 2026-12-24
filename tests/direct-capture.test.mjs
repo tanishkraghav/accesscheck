@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { AccessCheckPage, PEER_VENUES, matchPeerEvidenceReceipt } from "../sites/accesscheck/js/app.js";
+import { registerActions } from "../sites/accesscheck/site-actions.js";
 import { getEvidenceBundle as getHotelABundle } from "../sites/hotel-a/js/venue-data.js";
 import { getEvidenceBundle as getHotelBBundle } from "../sites/hotel-b/js/venue-data.js";
 
@@ -160,4 +161,41 @@ test("updateRequirements rejects impossible calendar dates and checkFollowupInqu
     expectedVersion: "abc",
   });
   assert.equal(nanVer.ok, false);
+});
+
+test("loadSamplePreview loads Hotel A fail and Hotel B pass without API key, and clearResults resets", () => {
+  const page = new AccessCheckPage(null);
+  page.updateRequirements({ asOfDate: "2026-12-24" });
+  const loaded = page.loadSamplePreview();
+  assert.equal(loaded.length, 2);
+  const hotelA = loaded.find((r) => r.venueId === "hotel-a");
+  const hotelB = loaded.find((r) => r.venueId === "hotel-b");
+  assert.equal(hotelA.captureSource, "sample_preview");
+  assert.equal(hotelA.overallVerdict, "not_recommended");
+  assert.equal(hotelB.captureSource, "sample_preview");
+  assert.equal(hotelB.overallVerdict, "recommended");
+  const lift = hotelB.results.find((r) => r.feature === "lift_access");
+  assert.equal(lift.requiredSummary, "Yes");
+
+  page.clearResults();
+  assert.equal(page.siteState().reports.length, 0);
+  assert.equal(page.siteState().capturedVenueIds.length, 0);
+});
+
+test("update_requirements is marked irreversible and checkRequirementChange flags weakening", () => {
+  const registered = [];
+  registerActions({ register: (def) => registered.push(def) });
+  const updateAction = registered.find((a) => a.name === "update_requirements");
+  assert.ok(updateAction);
+  assert.equal(updateAction.effect, "irreversible");
+
+  const page = new AccessCheckPage(null);
+  const weaken = page.checkRequirementChange({ minBathroomDoorCm: 70 });
+  assert.equal(weaken.ok, true);
+  assert.equal(weaken.weakens, true);
+  assert.match(weaken.changes[0], /80 cm → 70 cm/);
+
+  const tighten = page.checkRequirementChange({ minBathroomDoorCm: 90 });
+  assert.equal(tighten.ok, true);
+  assert.equal(tighten.weakens, false);
 });
