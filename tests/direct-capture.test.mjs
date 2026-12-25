@@ -199,3 +199,23 @@ test("update_requirements is marked irreversible and checkRequirementChange flag
   assert.equal(tighten.ok, true);
   assert.equal(tighten.weakens, false);
 });
+
+test("raising minimum to 85 cm fails Cedarline (84 cm) with NO claim conflict, while Harborcrest still conflicts", () => {
+  const page = new AccessCheckPage(null);
+  page.updateRequirements({ asOfDate: "2026-12-26", minBathroomDoorCm: 80 });
+  page.loadSamplePreview();
+
+  const updated = page.updateRequirements({ minBathroomDoorCm: 85 });
+  assert.equal(updated.ok, true);
+  const hotelA = updated.reports.find((r) => r.venueId === "hotel-a");
+  const hotelB = updated.reports.find((r) => r.venueId === "hotel-b");
+
+  assert.equal(hotelA.overallVerdict, "not_recommended");
+  assert.equal(hotelA.overallConflicts.length, 1);
+
+  assert.equal(hotelB.overallVerdict, "not_recommended");
+  assert.equal(hotelB.overallConflicts.length, 0);
+  const bathB = hotelB.results.find((r) => r.feature === "bathroom_door_clear_width");
+  assert.equal(bathB.status, "fail");
+  assert.equal(bathB.conflicts.length, 0);
+});

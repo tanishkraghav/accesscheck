@@ -80,9 +80,18 @@ export const SAMPLE_PREVIEW_BUNDLES = Object.freeze([
     notice: "SAMPLE DEMO DATA — Local preview bundle (no API key or peer call used).",
     claims: [
       {
-        id: "claim-cedarline-all",
-        feature: "overall_accessibility",
-        statement: "Step-free rooms with wide 84 cm bathroom doors and operational elevator access.",
+        id: "claim-cedarline-bath",
+        feature: "bathroom_door_clear_width",
+        statement: "Suite 302 has an 84 cm clear bathroom door opening.",
+        claimedValue: 84,
+        unit: "cm",
+        sourceType: "marketing_copy",
+        sourceUrl: "https://accesscheck-hotel-b.vercel.app/index.html#claims",
+      },
+      {
+        id: "claim-cedarline-entrance-lift",
+        feature: "step_free_entrance",
+        statement: "Step-free main Cedar Ave entrance and operational lift serving lobby and floors 2–5.",
         claimedValue: true,
         sourceType: "marketing_copy",
         sourceUrl: "https://accesscheck-hotel-b.vercel.app/index.html#claims",

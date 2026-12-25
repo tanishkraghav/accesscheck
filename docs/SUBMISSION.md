@@ -9,6 +9,16 @@
 
 ---
 
+## How to Test (Try-It-Out Instructions for Devpost)
+
+1. **Instant no-API-key preview (start here):** Open **https://accesscheck-app.vercel.app** and click **`View sample result (no API key needed)`**.
+   - At the default **80 cm** requirement: **Harborcrest Inn** shows **`NOT RECOMMENDED`** (`FAIL` + `CLAIM CONFLICT`, because it claims full accessibility while measuring `74 cm`), while **Cedarline Suites** shows **`RECOMMENDED (VERIFIED PASS)`** (`84 cm` measured, step-free entrance, operational lift).
+   - Change **Min bathroom door width (cm)** to **`85`** and click **Update & re-verify**: Cedarline flips to **`NOT RECOMMENDED`** (`FAIL` only — **no** `CLAIM CONFLICT`, because Cedarline honestly stated `84 cm` and the evidence confirms `84 cm`).
+   - Open the `74 cm` / `84 cm` SVG evidence diagrams and click **`Review & approve follow-up`** to test the confirmation dialog and receipt.
+2. **Live cross-origin peer agent execution (with your own LLM key):** Scroll to **Ask AccessCheck Assistant**, expand **AI model settings**, connect Otari or OpenRouter (or paste any OpenAI-compatible key), and click **Compare both hotels**. Approve the browser consent card for each separate HTTPS hotel origin (`accesscheck-hotel-a.vercel.app` and `accesscheck-hotel-b.vercel.app`). Each hotel's agent executes inside your browser while your API key stays strictly with your chosen LLM router.
+
+---
+
 ## Project Description (Draft for Devpost)
 
 **Title:** AccessCheck — Verifiable Hotel Accessibility Across the Open Agentic Web

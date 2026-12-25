@@ -394,3 +394,62 @@ test("formatRule says Yes/No cleanly instead of Required (Yes)", () => {
   assert.equal(formatRule({ operator: "eq", value: true, unit: "boolean" }), "Yes");
   assert.equal(formatRule({ operator: "eq", value: false, unit: "boolean" }), "No");
 });
+
+test("overall claim disclosing 84 cm is FAIL without CLAIM CONFLICT when requirement rises to 85 cm", () => {
+  const bundle = makePassingBundle({
+    claims: [
+      {
+        id: "claim-84-overall",
+        feature: "overall_accessibility",
+        statement: "Step-free rooms with wide 84 cm bathroom doors and operational elevator access.",
+        claimedValue: true,
+        sourceType: "marketing_copy",
+      },
+    ],
+    evidence: [
+      makeRecord({ id: "bath-84", measurement: 84, unit: "cm" }),
+      ...makePassingBundle().evidence.filter((r) => r.feature !== "bathroom_door_clear_width"),
+    ],
+  });
+  const reqs = {
+    ...DEFAULT_REQUIREMENTS,
+    asOfDate: AS_OF,
+    rules: [
+      { feature: "bathroom_door_clear_width", operator: "gte", value: 85, unit: "cm", required: true },
+      ...DEFAULT_REQUIREMENTS.rules.filter((r) => r.feature !== "bathroom_door_clear_width"),
+    ],
+  };
+  const report = verifyVenue(bundle, reqs);
+  assert.equal(report.overallVerdict, "not_recommended");
+  assert.equal(report.overallConflicts.length, 0);
+  const bath = report.results.find((r) => r.feature === "bathroom_door_clear_width");
+  assert.equal(bath.status, "fail");
+  assert.equal(bath.conflicts.length, 0);
+});
+
+test("honest numeric claim of 84 cm does NOT conflict at 85 cm even when claim passes older threshold", () => {
+  const bundle = makePassingBundle({
+    claims: [
+      {
+        id: "claim-84",
+        feature: "bathroom_door_clear_width",
+        statement: "Suite 302 has an 84 cm clear bathroom door opening.",
+        claimedValue: 84,
+        unit: "cm",
+        sourceType: "marketing_copy",
+      },
+    ],
+  });
+  const reqs = {
+    ...DEFAULT_REQUIREMENTS,
+    asOfDate: AS_OF,
+    rules: [
+      { feature: "bathroom_door_clear_width", operator: "gte", value: 85, unit: "cm", required: true },
+      ...DEFAULT_REQUIREMENTS.rules.filter((r) => r.feature !== "bathroom_door_clear_width"),
+    ],
+  };
+  const report = verifyVenue(bundle, reqs);
+  assert.equal(report.overallVerdict, "not_recommended");
+  assert.equal(report.overallConflicts.length, 0);
+  assert.equal(report.results.find((r) => r.feature === "bathroom_door_clear_width").conflicts.length, 0);
+});

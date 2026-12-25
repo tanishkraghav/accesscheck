@@ -264,10 +264,30 @@ export function validateBundle(bundle, asOfDate = todayUtcIso(), maxAgeDays = DE
   return { ok: errors.length === 0, errors, recordIssues };
 }
 
+function statementDisclosesMeasurement(statement, rule, failedRecord) {
+  if (typeof statement !== "string" || !statement.trim() || !failedRecord) return false;
+  const actualCm = toCm(failedRecord.measurement, failedRecord.unit);
+  if (actualCm === null) return false;
+  // Look for explicit numeric dimensions in the claim statement (e.g. "84 cm", "840 mm", "33 in").
+  const matches = statement.matchAll(/(\d+(?:\.\d+)?)\s*(cm|mm|in)\b/gi);
+  for (const m of matches) {
+    const claimedCm = toCm(Number(m[1]), m[2].toLowerCase());
+    if (claimedCm !== null && Math.abs(claimedCm - actualCm) <= NUMERIC_TOLERANCE_CM) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function claimContradictsFailure(claim, rule, failedRecord) {
   if (!isPlainObject(claim)) return false;
   if (claim.feature === "overall_accessibility") {
-    return claim.claimedValue !== false;
+    if (claim.claimedValue === false) return false;
+    // Defense in depth: if an overall statement honestly discloses the measured width
+    // (e.g. "wide 84 cm bathroom doors" when evidence confirms 84 cm), failing a higher
+    // visitor threshold (e.g. 85 cm) is a FAIL, NOT a claim conflict.
+    if (statementDisclosesMeasurement(claim.statement, rule, failedRecord)) return false;
+    return true;
   }
   if (claim.feature !== rule.feature) return false;
   if (claim.claimedValue === undefined) return true;
@@ -279,13 +299,14 @@ function claimContradictsFailure(claim, rule, failedRecord) {
     const claimCm = toCm(claim.claimedValue, claimUnit);
     const ruleCm = toCm(rule.value, rule.unit);
     const actualCm = toCm(failedRecord?.measurement, failedRecord?.unit);
-    if (claimCm !== null && ruleCm !== null) {
-      const claimWouldPass =
-        rule.operator === "gte" ? claimCm >= ruleCm : rule.operator === "lte" ? claimCm <= ruleCm : false;
-      if (claimWouldPass) return true;
-    }
+    // An honest numeric claim that agrees with the verified measurement never conflicts,
+    // even when the visitor's required threshold is stricter (e.g. 84 cm vs >= 85 cm).
     if (claimCm !== null && actualCm !== null) {
-      return Math.abs(claimCm - actualCm) > NUMERIC_TOLERANCE_CM;
+      if (Math.abs(claimCm - actualCm) <= NUMERIC_TOLERANCE_CM) return false;
+      return true;
+    }
+    if (claimCm !== null && ruleCm !== null) {
+      return rule.operator === "gte" ? claimCm >= ruleCm : rule.operator === "lte" ? claimCm <= ruleCm : false;
     }
     return false;
   }
